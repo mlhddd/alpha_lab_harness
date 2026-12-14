@@ -6,6 +6,14 @@
 
 This is how I research Chinese A-share factors in PySim. I use a model to read papers, sketch formulas and look for gaps in a backtest. I decide which ideas to run and which, if any, deserve another round.
 
+## Why stop the agent from looping?
+
+In a [hypothetical example from QuantAILab](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1), an agent tries dozens of variants. Sharpe rises from 1.2 to 1.8 after it heavily weights returns in the three days before a nearby futures contract’s last trading day. The score rewards the change. **Why those three days?**
+
+I would ask the agent to remove the extra weight, then shift the window three sessions earlier. Even a genuine expiry effect needs a prediction for contracts the agent has yet to see.
+
+[Read the counterexample and proposed checks →](docs/workflow-en.md#when-the-score-becomes-the-goal)　The same issue comes up in a simple A-share reversal study.
+
 ## Two stocks fell 6%. Which one ranks higher?
 
 Suppose I expect a stronger rebound after a sell-off on heavy volume. I could multiply a five-day reversal score by relative volume, the ratio of five-day average volume to the prior twenty-day average. Before running it, I try the same calculation on two stocks that went up.

@@ -9,6 +9,7 @@
 - 研究来源、发布日期、关联家族、已用窗口及用途
 - 预期现象、竞争解释、哪种结果会让我放弃这个想法
 - 候选公式、单位、字段、缺失处理、简单对照、保留条件
+- 请 Agent 找一个能提高评分却违背原预测的改法。撤掉哪一项能把它识别出来？
 - 两股排序核对（同涨 / 同跌）、选中的方案、开跑决定
 - 版本、信号编号、组合编号、父版本及实际父组合
 
@@ -35,6 +36,7 @@
 - 未达条件、数据不足、运行故障和不适用项
 
 ## 研究员决定
+- 一共试过哪些窗口、参数和组合？去掉贡献最集中的日期后，结论如何变化？
 - 哪条预测得到支持，哪些解释是看过结果后才想到的
 - 继续哪些方向或为何停止，下一轮改动与父组合
 - 仅候选存档或正式冻结、同窗版本清单、使用记录、验收结论
@@ -52,6 +54,7 @@ Copy once per candidate. Complete the first two sections before the run. Preserv
 - Source, publication date, related families and previously used windows
 - Prediction, competing explanation and a result that would change my mind
 - Formula, units, inputs, missing values, simple control and retention rule
+- Ask the agent to improve the score while violating the prediction. What could I remove to expose that shortcut?
 - Two-stock checks on gains and losses, chosen designs and approval to run
 - Version, signal ID, portfolio ID, parent version and actual parent portfolio
 
@@ -78,6 +81,7 @@ Repeat per comparator. Subtract it from the candidate on matched dates and capit
 - Failed criteria, missing data, execution errors and inapplicable tests
 
 ## Researcher decision
+- Which windows, parameters and portfolios did I try? What changed when I excluded the most influential dates?
 - Supported predictions and explanations that arose after seeing results
 - Directions retained or reason to stop, next change and parent portfolio
 - Candidate archive or formal freeze, joint versions, window use and validation

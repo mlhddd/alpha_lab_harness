@@ -121,3 +121,29 @@ Compare annualized ZZ500 returns with the test universe over matching dates. Use
 Record all chosen directions or the reason to stop in selection.json. Each iteration starts from its actual parent portfolio. Recheck related families, parent history and window use, including endpoints. The audit only sees registered history. Preserve publication dates and the origin of the idea too.
 
 > Freeze the files and evaluation rules for each version. Register all versions sharing a holdout together and change only the dates. Once opened, that window is closed to later additions from the family. Verify the delivered files by hash and reproduce the run in the target environment.
+
+---
+
+## When the score becomes the goal
+
+In a hypothetical example from QuantAILab, an agent gives unusually high weight to returns in the three days before a nearby futures contract’s last trading day. After many tries, Sharpe rises from 1.2 to 1.8 and maximum drawdown falls from 15% to 9%. Why those three days?
+
+The author calls this “verifier capture.” A backtest can be accurate even when the scoring rule rewards a shortcut. The following checks are my proposals. The article reports no results for them.
+
+### Ask the agent to challenge its discovery
+
+First remove the extra weight on those days. Then shift the three-day window three sessions earlier. Hold everything else fixed. Break out the differences by expiry month and check whether the orders could have filled.
+
+A gain confined to the original days could reflect a real expiry effect. I would narrow the claim and write down what it predicts for the next contracts. The dates that suggested the rule already count as development data.
+
+### Where would I stop in the reversal study?
+
+| Risk | Check | Decision |
+| :--- | :--- | :--- |
+| A different bet lifts the score | Specify plain, declines-only and two-sided reversal in advance. | If only the two-sided rule wins, inspect winners before crediting a rebound. |
+| Only the winner survives | Keep every candidate, failed run and actual parent portfolio. | Compare net returns on matched dates in each universe. With no net gain I would keep the parent. |
+| Selection dates leak into validation | Audit related studies, parents and dates. Freeze each version. | If dates overlap or remain unverified, archive the candidate and wait. |
+
+> Six universes share stocks and dates. They do not provide six independent tests. Logging trials cannot correct for multiple testing by itself. I can trace each decision, but the prediction still needs fresh evidence.
+
+Source　真剑圣, QuantAILab, 9 Dec 2026 · [Looping factor research and the limits of agent iteration (in Chinese)](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1)
