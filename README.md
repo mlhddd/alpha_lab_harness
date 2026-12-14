@@ -1,15 +1,40 @@
-# Alpha Lab Harness
+![Alpha Lab Harness · A 股因子研究工作流。图中三条线表示五日收益相同时，量比如何改变反转分数。](docs/factor-research-workflow.png)
 
-[English PDF](docs/factor-research-workflow-en.pdf) · [中文 PDF](docs/factor-research-workflow-zh.pdf)
+[English](README.en.md)　 /　 [研究手记](docs/workflow-zh.md)　 /　 [研究记录模板](docs/research-card.md)　 /　 [中文 PDF](docs/factor-research-workflow-zh.pdf) · [English PDF](docs/factor-research-workflow-en.pdf)
 
-A researcher starts with a market hypothesis or a set of recent reports. Five skills help turn that material into factor formulas, run batch tests in PySim, interpret the results, and package selected factors for submission. The researcher chooses which formulas to test and which changes deserve another run.
+# A 股因子研究流程
 
-![Factor research workflow showing five skills and the researcher's two decision points](docs/factor-research-workflow.png)
+我用 PySim 做回测，让模型帮我读研报、推公式、查异常。研究里有两次选择我会留给自己。第一次是挑出值得测的想法，第二次是看完所有结果，再决定沿哪条线继续，或者就此打住。
 
-## 研究说明
+## 两只股票都跌了 6%，哪只排在前面？
 
-这份说明记录了五个 Skill 在因子研究里的分工。研究员先和模型讨论候选表达式，再用 PySim 批量回测。看到诊断报告后，研究员可以采纳模型的建议，也可以指定另一种改法，交给 Alpha Lab 复测。
+假设我想找的是「放量下跌后更容易反弹」的股票。我先试一个简单的公式，把五日收益率取负，再乘上量比。这里的量比是近五天日均成交量与此前二十天日均成交量之比。动手回测前，先把两只股票代进去。
 
-文档用一个假设性的 A 股五日反转案例，讨论一个实际问题：当模型试过不同窗口、股票池和中性化方式后，怎样判断最终结果有多少来自因子本身，又有多少来自反复筛选？
+| 过去五日 | 甲的量比 0.8 | 乙的量比 1.6 | 只看五日反转 |
+| :--- | ---: | ---: | ---: |
+| 同跌 6% | +4.8 | **+9.6** | 都是 +6 |
+| 同涨 6% | **−4.8** | −9.6 | 都是 −6 |
 
-The two PDFs contain the same five-page research note. The A-share reversal example illustrates repeated testing, look-ahead bias and explanations written after the results are known.
+第一行符合预期。第二行却多押了一边，连放量上涨的股票也被压低了排名。如果我只想研究下跌后的反弹，就该把「只对下跌股加权」单独拿出来，和双向加权、普通反转一起比。
+
+[看完整推导和费用算例 →](docs/workflow-zh.md)　表中是手算分数，未使用行情数据。
+
+## 一轮研究怎么做
+
+![从选定构造到验收。改动在开发期复测，留出期重叠或待核实时仅存候选。](docs/process-zh.png)
+
+| 阶段 | 我会查什么 | 留下什么 |
+| :--- | :--- | :--- |
+| 选题 | 哪个观察能区分两种解释？以前用过哪些日期选版本？ | 候选、简单对照、保留条件和窗口记录 |
+| 短窗试跑 | 信号在下单前可见吗？实际加载了哪份 XML 和库？ | 字段覆盖、持仓、原始与处理后的逐股分数 |
+| 开发期比较 | 换股票池、算上成交费用后，比普通反转多赚多少？ | 六个池各自的对照、逐版报告和失败记录 |
+| 迭代 | 改动相对上次选中的组合还有增量吗？ | 选中或停止的理由、父组合和本轮改动 |
+| 冻结与验收 | 留出期有没有参与过选型？交付包能否复现？ | 版本快照、窗口使用记录和复现结果 |
+
+以中证 500 为例，我会在当日成分股里重新算分、排序、撮合。先在全 A 股选好股票，再从持仓里筛出中证 500，会回答另一个问题。
+
+**已经用来选版本的日期，只能算开发证据。** 如果暂时没有合格的新样本，就把版本存成候选，等下一段数据。
+
+---
+
+本仓库公开 `example-v5` 研究方法、算例和[可复制的记录表](docs/research-card.md)。运行环境、行情、公司因子库和研究代码未随文档发布。
