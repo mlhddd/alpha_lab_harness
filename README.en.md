@@ -4,28 +4,29 @@
 
 # Factor research for Chinese A-shares
 
-Alpha Lab Harness connects research papers, factor implementation, PySim runs and versioned validation. An agent turns a paper or a market observation into competing predictions. **The researcher chooses which ones to test and which portfolio, if any, to take forward.**
+Alpha Lab Harness is a workflow for researching Chinese A-share factors with an agent and PySim. The agent reads papers, proposes competing designs, implements them and prepares the reports. PySim computes signals and simulates trades. **The researcher chooses what to compare before a run and which branches, if any, to pursue after reviewing every result.**
 
 ![A researcher selects designs and reviews the results. The system runs the comparisons and keeps a record of each decision before validation.](docs/figures/architecture-en.png)
 
-**Before a run**, I look for stocks the hypotheses would rank differently. I choose the candidates, a simple control and a reason to keep or drop each idea before the agent implements it.
+## Inside a research round
 
-**After a run**, I review the full set of results. An edit has to compete with the portfolio I actually chose last time. A holdout has to survive a check against every date that influenced selection.
+Suppose investors are sitting on gains across the market. Holders of stock A have gained more than holders of stock B. A reversal rule favors B. A rule that follows the trend when the market is in profit favors A. When the market is underwater, both rules favor B. We already know **which months can distinguish the two explanations** before seeing any returns.
 
-<details>
-<summary><strong>System components, records and validation</strong></summary>
+| Stage | System work | Research decision |
+| :--- | :--- | :--- |
+| Study plan | The agent records the source, publication date, rival predictions, data requirements, simple controls and dates already used. | What should run together? Which outcome would make me drop an explanation? |
+| Pilot | Choose a PySim template for the signal time. Test the XML expression or C++ implementation on a short development window. Check the active configuration, loaded libraries, data coverage and stock scores. | Were the inputs available before the order? Do A and B rank as expected? |
+| Development | Rebuild rankings and fills using each universe’s daily members. Run the candidate, simple controls and registered style references in each universe. Include the actual parent portfolio in later rounds. | What did this change add after fees on the same dates under the same trading rules? |
+| Candidate reports | Each report covers annual results, parameter and execution sensitivity, correlations with existing factors, Barra exposures and return attribution. | Which years account for the gain? Could an existing factor or style exposure explain it? |
+| Decision log | Record each branch, its parent and the reason to keep or stop. Distinguish a failed hypothesis from missing data or a broken run. | Several branches can continue. Which portfolio should each inherit? What comparison is missing? |
 
-| Stage | System task | What the researcher can inspect |
-| --- | --- | --- |
-| Research | Archive sources and turn competing explanations into predictions | Publication dates, assumptions and counterexamples |
-| Implementation | Select a native PySim template, check data availability and run a short pilot | Active XML, loaded libraries, raw and processed stock scores |
-| Batch tests | Rebuild rankings, fills, controls, registered styles and parents within each universe | Progress, annual results, costs, robustness, library correlations and Barra attribution |
-| Version history | Record edits and parent portfolios, distinguishing failed hypotheses from missing data and broken runs | Candidate reports, selection reasons and dates already used |
-| Validation and delivery | Freeze actual files and criteria, register versions and check holdout eligibility | Window history, package checks, cold starts and resumed runs |
+**How do we simulate trades?** New studies default to all A-shares, with separate runs for TOP2000, TOP1000, TOP450, CSI 300 and CSI 500. The zero-fee baseline blocks purchases at the upper price limit and sales at the lower limit. Positions carry over when orders cannot fill. The system applies 10, 20 and 30 bp round-trip costs to simulated trades. The historical study below retains its original primary universe and trading rules.
 
-The current default is all A-shares, alongside TOP2000, TOP1000, TOP450, CSI 300 and CSI 500. The zero-fee baseline retains execution constraints. Earlier studies keep their original settings.
+**When can we open a holdout?** Check dates used in the source paper, related studies and earlier decisions. Overlap or an incomplete record limits the version to development. For an eligible window, freeze each implementation and its criteria, then register all versions that will share the window before opening it. Any change prompted by the results needs fresh dates.
 
-</details>
+**How do we verify delivery?** Check the files against the original run. Compare a cold start and a restart from a checkpoint with the research record, stock by stock for scores and weights, day by day for P&L and fills.
+
+[Study template](docs/research-card.md#english)　·　[Worked example of net incremental return](docs/workflow-en.md)　·　[Why keep the score from choosing the next test?](#where-can-an-autonomous-agent-loop-go-wrong)
 
 ## Case study · Who is still selling on the second visit?
 
@@ -56,21 +57,75 @@ Before testing whether visits added information, we needed a benchmark based on 
 
 ## Where can an autonomous agent loop go wrong?
 
-In [QuantAILab’s hypothetical example](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1), an agent repeatedly tunes a futures factor. Putting heavy weight on returns just before expiry raises Sharpe from 1.2 to 1.8. The scoring rule rewards the change without asking why those days matter. The author calls this **verifier capture**.
+In a hypothetical example from QuantAILab, an agent keeps tuning a futures factor. It ends up putting heavy weight on returns in the three days before the front contract’s last trading day. Sharpe rises **from 1.2 to 1.8** and maximum drawdown falls **from 15% to 9%**. If you were taking over the strategy, you might ask **why those three days?**
 
-Feed only the highest score back into each round and the search gravitates toward that metric. More trials on the same history give chance winners more opportunities to surface. An explanation written after selection can quietly change the research question.
+Perhaps traders rolling positions near expiry create predictable demand. Perhaps most of the profit came from getting a handful of contracts right by chance. Sharpe and drawdown can reward either outcome.
 
-| Tempting conclusion | How the workflow challenges it |
-| --- | --- |
-| The 14.47% return proves that sellers were exhausted. | State competing predictions before testing. The switch never used visit history, so it cannot answer that question. |
-| The lookback that earned 15.49% should win. | Retain every variant. A choice based on the same history needs fresh dates. Delivery kept the 14.47% baseline. |
-| A matching performance summary proves the formula is correct. | Independently reconstruct stock ranks for all 78 months and compare them directly with PySim output. |
-| Reproduction and six winning universes prove independence. | Audit prior selection dates before freezing. Overlap with the paper kept this study in development. |
+### Beyond overfitting
 
-I also ask the agent to find evidence against the idea. **If trading outside the band works just as well, why attribute the effect to selling at break-even?** That comparison is still open. A complete record makes selection visible, but cannot correct for multiple testing on its own.
+In an autonomous loop the program that grades candidates is the verifier. If it advances only the highest scorers, the agent will build the next round around those winners. After a few rounds, past scores even determine which questions get asked. Think of sitting the same practice exam over and over. You get very good at anticipating what the examiner likes.
 
-[Read the counterexample](docs/workflow-en.md#when-the-score-becomes-the-goal)　·　[Try the five-day reversal calculation](docs/workflow-en.md#which-stock-should-rank-higher)　·　[Methods PDF](docs/factor-research-workflow-en.pdf)
+The author calls this **verifier capture**. It can coexist with overfitting. Each calls for a different check.
+
+| Question | Example |
+| :--- | :--- |
+| **Overfitting** · Does the pattern survive on fresh data? | A few expiries account for most of the gain. The edge disappears on the next set of contracts. |
+| **Verifier capture** · Even if the pattern persists, would we trade the strategy this scoring rule selects? | Reward only gross Sharpe and the agent may shorten holding periods. The gross return repeats out of sample, yet turnover costs consume the gain. |
+
+The second case can pass another test on new dates with the same verifier. **More data cannot put trading costs into a scoring rule that leaves them out.**
+
+### What we reward shapes the search
+
+Sharpe helps us compare returns relative to volatility. Make it the sole condition for advancing and the search will exploit every detail that can lift it. A small gap between the metric and our research goal can grow with each round. This is one way Goodhart’s law applies to factor discovery.
+
+Imagine 100 independent strategies with true Sharpe ratios of zero and similar estimation precision. Publishing only the highest sample Sharpe will tend to give readers an inflated estimate. The expected maximum rises with the number of independent trials. **A Sharpe of 1.8 on a single prespecified test carries different evidence from a 1.8 picked out of hundreds of trials.** The Deflated Sharpe Ratio (DSR) accounts for selection bias, skewness and kurtosis. A hundred nearby parameter choices may represent far fewer independent trials.
+
+Two kinds of good news deserve particular scrutiny.
+
+**1. A significant IC. Can it tell us who sold?**
+
+Rank IC measures the association between factor ranks and subsequent return ranks. Even a persistent association could reflect shared exposure to size or liquidity. It cannot tell us whether investors sold as soon as they broke even.
+
+Consider 1,000 prespecified factors with no predictive power. If each test has a 5% false-positive rate, **50** will look significant on average. That is an expected count. The false discovery rate (FDR) concerns the expected proportion of false positives among the results called significant. A selected factor with `p = 0.01` does not have a 99% probability of being genuine on that evidence alone.
+
+**2. A good left-tail result. Will the strategy survive the next crisis?**
+
+Suppose we revisit losses in 2008 and 2020 after every change until one version gets through both episodes. Both crises have now influenced selection. A quantile regression on the left tail of returns during those episodes can describe how the selected version handled those particular shocks. Liquidity may dry up very differently in the next sell-off.
+
+The probability of backtest overfitting (PBO) asks a related question about the **selection process**. Across repeated sample splits, how often does the best in-sample strategy rank below the median of the same candidates out of sample? A single winner’s equity curve cannot answer that.
+
+### Scoring and asking questions
+
+Scores help me decide which report to read first. To decide which ideas deserve another round, I take a question from the [study template](docs/research-card.md#english) to the agent.
+
+> What change could raise the score while violating the original prediction? Which part could we remove to tell the difference?
+
+For the expiry story, I would remove the extra weight, then move the three-day window three days earlier. Break down gains and fills by contract. If moving the window makes no difference, the expiry explanation weakens. If only the original days work, spell out the roll mechanism and **write down the prediction before seeing the next contracts**. These are proposed checks.
+
+Here is how that division of work played out in the cost basis study.
+
+| Encouraging result | What to inspect | What the study established |
+| :--- | :--- | :--- |
+| The switch earned 14.47% gross annualized. | Separate months when the rankings differed from those when they agreed. | In 34 months of market gains, reversing the ranks mechanically flipped mean Rank IC from −4.92% to +4.92%. That is one observation. Neither rule used visit history. |
+| One lookback earned 15.49%. | Put the other variants and original portfolio back in the comparison with the same universe, dates and fees. | Those dates informed our view of the parameters. The delivery package kept the 14.47% baseline. |
+| Both packages reproduced the run. | Independently reconstruct individual stock ranks for all 78 months. | Agreement adds confidence in implementation. Both calculations used the same market history. |
+| The switch led in six universes. | Check shared stocks and dates and audit the source paper’s window. | The proposed holdout overlapped the paper. This remains a development candidate awaiting independent validation. |
+
+For the next test, match stocks on turnover during the first visit. Compare heavy trading inside the band with trading outside it. **If both groups behave alike on the second visit, why credit selling at break-even?** This test is still open. [See how the two groups would be compared →](docs/case/README.en.md#ask-the-agent-for-a-counterexample)
+
+Researchers can favor high scores too. Recording counterexamples in advance, keeping failed versions and tracing sample use make the timing of each choice visible. These steps cannot correct for multiple testing on their own. DSR, FDR and PBO illustrate the risks here. The cost basis study reports no estimates of these three measures.
+
+[Expiry checks](docs/workflow-en.md#when-the-score-becomes-the-goal)　·　[Five-day reversal calculation](docs/workflow-en.md#which-stock-should-rank-higher)　·　[Methods PDF](docs/factor-research-workflow-en.pdf)
 
 ---
 
 This repository shares the system design, research history and aggregate results from development simulations. Exact parameters, proprietary code, daily data and the runtime remain private.
+
+## Sources and further reading
+
+The expiry example, the term “verifier capture” and the distinction between screening and challenging a strategy come from 真剑圣, [QuantAILab on agent loops and alpha discovery](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1) (in Chinese, December 9, 2026).
+
+- Manheim and Garrabrant · [Categorizing Variants of Goodhart’s Law](https://arxiv.org/abs/1803.04585)
+- Bailey and López de Prado · [The Deflated Sharpe Ratio](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)
+- Benjamini and Hochberg · [Controlling the False Discovery Rate](https://academic.oup.com/jrsssb/article/57/1/289/7035855)
+- Bailey et al. · [The Probability of Backtest Overfitting](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
