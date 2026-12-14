@@ -4,11 +4,42 @@
 
 **TOP2000 · January 2016 to June 2022 · 1,578 trading days · Development study**
 
-Suppose the estimated cost basis of a stock is 10 yuan and the stock now trades at 12. Investors are sitting on an estimated gain of 20%. A reversal rule pushes the stock down the list. Should it still do that when investors are making money across the market?
+The first question was how many sellers were left when a stock returned to its cost band for a second time. After checking the literature, we chose to reproduce a published benchmark for a future test of that question.
 
-[A study by Kaiyuan Securities](https://finance.sina.com.cn/roll/2025-04-18/doc-inetqqsq4776690.shtml) suggested using the market’s unrealized gain or loss to choose between momentum and reversal. We held the stock-level cost estimate fixed and compared two ranking rules.
+[How the idea evolved](#from-a-cost-band-to-trade-location) · [What we ran](#research-history) · [How the agent can challenge a result](#ask-the-agent-for-a-counterexample)
 
 > Annualized gross return was **0.22%** for fixed reversal and **14.47%** for the switch. After 20 bp round trip, the figures were **−3.46%** and **10.13%**. These are simulated results from dates overlapping the original research.
+
+## From a cost band to trade location
+
+### First idea · Locate potential selling pressure
+
+Imagine two stocks, A and B. Both traded heavily around 10 yuan, fell to 9 and have now climbed back to 10. If holders waited to break even before selling, a larger share of past volume near 10 could imply greater resistance today.
+
+Start with the share of historical volume inside that band. **Define the band on earlier trades, then freeze its boundaries.** Otherwise trades during a revisit could move the very level used to identify that visit.
+
+### Second idea · Separate first and second visits
+
+Change one condition. A is back for the first time. B already traded heavily around 10 on a previous visit and fell away. Count consecutive sessions in the band as one visit. The stock must leave and return to start another.
+
+- **Exhausted supply.** Some holders sold B when they broke even last time. With fewer sellers left today, B should outrank A.
+- **Persistent supply.** Even heavy trading failed to carry B through the band last time. Sellers may still be there, so A should outrank B.
+
+[Chung and Bellotti’s intraday research](https://arxiv.org/abs/2101.07410) gave us a reason to reconsider. Levels that had turned prices back repeatedly could do so again, and elapsed time mattered. Their support and resistance levels differ from our cost bands. The finding challenged the assumption that every return visit weakens resistance.
+
+### Third idea · Where did the previous trades occur?
+
+Now both stocks are on a second visit. Match turnover on the previous visit, the size of the rejection and time since that visit as closely as possible. Most of A’s volume traded inside the old band. Most of B’s traded outside it.
+
+![Proposed comparison. Equal total volume, more inside the band for A and more outside for B. No test results.](../figures/revisit-en.png)
+
+If break-even sales exhausted supply, A should now be stronger. Another rejection for A would favor persistent supply. Similar performance would weaken the case for trade location over general activity. Measure the immediate breakout separately from returns attainable after the signal becomes available and orders can fill.
+
+### Why reproduce a paper first?
+
+The stocks could behave differently simply because holders had different unrealized gains. **How much could a cost estimate alone explain?**
+
+[A study by Kaiyuan Securities](https://finance.sina.com.cn/roll/2025-04-18/doc-inetqqsq4776690.shtml) offered a stock-level example we could check and two ranking rules. The researcher chose to reproduce these first. Fixed reversal and the market switch ran side by side. The switch went to packaging. **The three earlier designs remained proposals. The incremental value of visit history is still unknown.**
 
 ## Research history
 
@@ -109,6 +140,18 @@ This was an earlier workflow. Current projects use the same native implementatio
 The proposed holdout overlaps dates that shaped the original study. Even a local implementation that never ran on those dates inherits information through the idea. **We verified reproduction. Independent validation still requires a fresh window.**
 
 Before the next test, freeze the rules and register every version sharing that window. First check the sign of fixed reversal in profitable market states. Then compare net returns. If the first relationship disappears, a higher total return alone cannot establish the original explanation.
+
+## Ask the agent for a counterexample
+
+[QuantAILab’s article](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1) describes a risk in letting an agent generate a formula, score it on the same history and use that score to guide its next edit. The agent may learn what the evaluator rewards. Even accurate accounting can reward a lucky choice of dates. The author illustrates this with a hypothetical futures expiry trade. [Two checks for that trade](../workflow-en.md#when-the-score-becomes-the-goal) show how to challenge it.
+
+**Check the calculation first.** A separate forward calculation reconstructed the cost basis and checked both rules’ stock rankings across 78 months. The largest absolute gap in centered percentile ranks versus PySim was about 1.5 × 10⁻⁸. That check can expose implementation errors. Both calculations still use the same market history, leaving three research questions.
+
+1. **Which step explains the improvement?** Separate the 34 prior-gain months from the 43 prior-loss months. The change from −4.92% to +4.92% follows mechanically from reversing ranks. The prediction to test is whether prior market gains consistently identify weak reversal months.
+2. **What evidence would change my mind?** For a future revisit study, record opposing predictions before comparing trades inside and outside the band. If both groups perform alike, a profitable group alone cannot establish that break-even sellers were exhausted. This comparison remains untested.
+3. **Which results influenced selection?** One lookback variant earned 15.49%. Delivery kept the original baseline. The current workflow records all attempts and compares edits with the actual parent portfolio under matched dates, costs and membership. Later explanations stay in development. All versions sharing a holdout are frozen before it opens.
+
+Researchers can favor a good score too. Recording counterexamples up front, retaining failures and auditing dates make it possible to see when the explanation arose. These checks limit selective reporting. Multiple testing and independent validation still require separate attention.
 
 ---
 

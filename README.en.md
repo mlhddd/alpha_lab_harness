@@ -27,11 +27,19 @@ The current default is all A-shares, alongside TOP2000, TOP1000, TOP450, CSI 300
 
 </details>
 
-## Case study · Should a reversal portfolio change direction?
+## Case study · Who is still selling on the second visit?
 
-A [study by Kaiyuan Securities](https://finance.sina.com.cn/roll/2025-04-18/doc-inetqqsq4776690.shtml) suggested that the balance between momentum and reversal might depend on whether investors are sitting on gains or losses. We compared two rules in TOP2000 using the same estimate of investors’ cost basis.
+A stock traded heavily around 10 yuan, fell to 9 and returned to 10. Some investors may have sold as soon as they broke even. On the next visit, are there fewer sellers left? Or did the first rejection reveal persistent supply?
 
-**Fixed reversal** always ranks stocks with the lowest estimated gains first. **The switch** keeps that order when the market is underwater and reverses it when the market is in profit. Rankings changed in only 34 of the 77 months with observable forward returns.
+We started with **where trading was concentrated**, then asked **how often the price returned**. After reading the literature we asked a narrower question. **On the previous visit, did most trading occur inside or outside the cost band?** All three designs remained proposals.
+
+[Follow the reasoning and compare two stocks →](docs/case/README.en.md#from-a-cost-band-to-trade-location)
+
+### Establish a benchmark first
+
+Before testing whether visits added information, we needed a benchmark based on estimated gains alone. We reproduced two rules from [Kaiyuan Securities](https://finance.sina.com.cn/roll/2025-04-18/doc-inetqqsq4776690.shtml) side by side in TOP2000.
+
+**Fixed reversal** always ranks stocks with the lowest estimated gains first. **The switch** keeps that order when the market is underwater and reverses it when the market is in profit. Rankings changed in 34 of the 77 evaluable months. The chart compares those two rules. The revisit hypothesis remains open.
 
 ![Annualized gross returns by period. The switch trailed fixed reversal in 2018 and tied it in the first half of 2022.](docs/figures/annual-en.png)
 
@@ -46,11 +54,20 @@ A [study by Kaiyuan Securities](https://finance.sina.com.cn/roll/2025-04-18/doc-
 
 [Follow the study and both package checks →](docs/case/README.en.md)　·　[View the aggregate data](docs/case/summary.csv)
 
-## Why keep the researcher involved?
+## Where can an autonomous agent loop go wrong?
 
-In a [hypothetical example from QuantAILab](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1), an agent raises Sharpe from 1.2 to 1.8 by giving unusually high weight to three days near futures expiry. Why those days?
+In [QuantAILab’s hypothetical example](https://mp.weixin.qq.com/s/-pWLc4EmKdfNClijr1yNhw?scene=1), an agent repeatedly tunes a futures factor. Putting heavy weight on returns just before expiry raises Sharpe from 1.2 to 1.8. The scoring rule rewards the change without asking why those days matter. The author calls this **verifier capture**.
 
-**How did fixed reversal perform in those 34 months?** Its mean Rank IC was −4.92%. Reversing the ranks mechanically changes that to +4.92%. Fresh data must show whether the market state actually identifies months when reversal will struggle.
+Feed only the highest score back into each round and the search gravitates toward that metric. More trials on the same history give chance winners more opportunities to surface. An explanation written after selection can quietly change the research question.
+
+| Tempting conclusion | How the workflow challenges it |
+| --- | --- |
+| The 14.47% return proves that sellers were exhausted. | State competing predictions before testing. The switch never used visit history, so it cannot answer that question. |
+| The lookback that earned 15.49% should win. | Retain every variant. A choice based on the same history needs fresh dates. Delivery kept the 14.47% baseline. |
+| A matching performance summary proves the formula is correct. | Independently reconstruct stock ranks for all 78 months and compare them directly with PySim output. |
+| Reproduction and six winning universes prove independence. | Audit prior selection dates before freezing. Overlap with the paper kept this study in development. |
+
+I also ask the agent to find evidence against the idea. **If trading outside the band works just as well, why attribute the effect to selling at break-even?** That comparison is still open. A complete record makes selection visible, but cannot correct for multiple testing on its own.
 
 [Read the counterexample](docs/workflow-en.md#when-the-score-becomes-the-goal)　·　[Try the five-day reversal calculation](docs/workflow-en.md#which-stock-should-rank-higher)　·　[Methods PDF](docs/factor-research-workflow-en.pdf)
 
