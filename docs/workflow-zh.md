@@ -2,6 +2,8 @@
 
 [首页](../README.md) · [English](workflow-en.md) · [打印版](factor-research-workflow-zh.pdf) · [研究记录模板](research-card.md)
 
+这份方法附录用假设数据讲解排序与费用。实际开发期结果见[筹码结构研究](case/README.md)。
+
 ## 从一个问题到一次验收
 
 拿到一篇反转研报，我先记下发表日期，再翻到收益表，看作者用了哪些股票、什么时候下单、扣了多少费用。这些条件里只要有一项不同，就值得单独写下来。

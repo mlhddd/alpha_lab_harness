@@ -2,6 +2,8 @@
 
 [Home](../README.en.md) · [中文](workflow-zh.md) · [Print edition](factor-research-workflow-en.pdf) · [Worksheet](research-card.md#english)
 
+This methods note uses hypothetical examples. For the historical development results, see the [cost basis study](case/README.en.md).
+
 ## From a question to a holdout test
 
 When I read a reversal study, I note its publication date and turn to the return table. Which stocks were eligible? When were orders placed? What fees did the authors charge? I record any differences from the test I have in mind.
