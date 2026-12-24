@@ -1,4 +1,4 @@
-[首页](../../README.md)　/　[English](README.en.md)　/　[项目简报 PDF](../brief-zh.pdf)　/　[汇总数据 CSV](summary.csv)
+[首页](../../README.md)　/　[English](README.en.md)　/　[本案例简报 PDF](brief-zh.pdf)　/　[汇总数据 CSV](summary.csv)
 
 # 筹码结构与动量反转
 

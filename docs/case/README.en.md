@@ -1,4 +1,4 @@
-[Home](../../README.en.md)　/　[中文](README.md)　/　[Project brief PDF](../brief-en.pdf)　/　[Aggregate CSV](summary.csv)
+[Home](../../README.en.md)　/　[中文](README.md)　/　[Case brief PDF](brief-en.pdf)　/　[Aggregate CSV](summary.csv)
 
 # When should a reversal portfolio switch to momentum?
 
