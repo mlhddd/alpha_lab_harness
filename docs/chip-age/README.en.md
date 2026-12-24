@@ -1,49 +1,62 @@
-[AlphaLab home](../../README.en.md) · [中文](README.md) · [Project brief PDF](../brief-en.pdf) · [Research prompts](../research-card.md#english) · [Paired data](comparisons.csv)
+# Holding periods for shares with unrealized gains
 
-# Does a gain filter justify the extra trading costs?
+[AlphaLab](../../README.en.md) · [中文](README.md) · [Experiment template](../research-card.md#english) · [Data](comparisons.csv) · [Calculation script](compare.mjs)
 
-I asked the agent to compare three ways to describe who might still hold a stock. One measured how tightly purchase prices clustered. Another estimated how long shares showing an unrealized gain had been held. The third tracked how quickly older positions showing losses turned over. The **age of shares held at a gain** produced the most promising rankings in the initial screen, yet it lagged the age of all shares after costs in every universe. That tension made it worth investigating.
+## Signal definition
 
-Holding period is an estimate. I use historical trades to approximate entry prices and reduce the remaining weight of each cohort as subsequent trading replaces older shares. The signal averages age using those weights. The filtered version keeps only cohorts whose estimated cost falls below the observation-day close. Its twin keeps all cohorts and uses the same processing.
+The initial screen compared cost concentration, the average age of shares held at a gain and the rate at which older positions showing losses turned over. The second signal had the highest daily rank ICIR of the three. After costs it trailed the average age of all shares in each of six universes. Subsequent tests kept both age definitions to distinguish the effect of processing from the effect of the gain filter.
 
-## How the evidence shaped each round
+Each trading day forms a cohort with an estimated cost equal to its adjusted volume-weighted average price. Its initial weight is the day's turnover rate. Each subsequent day reduces that weight by the fraction of shares traded. The resulting age estimates do not identify individual accounts.
 
-The original screen precedes these five rounds. The all-holdings signal was a separate starting point with one round of its own. The comparisons below use matched settings within each round. The initial screen used different trading rules, so its returns cannot be chained to later results.
+- **Gains only.** Average cohort ages using their remaining weights, restricting both numerator and denominator to cohorts whose estimated costs are strictly below the current close. The signal is missing if no eligible weight remains.
+- **All holdings.** Include all valid cohorts. Each matched control keeps the candidate's lookback, smoothing and neutralization settings.
 
-| Round | My question for the agent | What shaped the next decision | Reports |
-| :--- | :--- | :--- | ---: |
-| 01 | Did longer smoothing improve prediction or reduce trading? | For one variant, gross annualized return rose 0.65 percentage points while net return at 20 bp rose 4.28 points. I kept both smoothing and the difference between the two age estimates in play. | 7 |
-| 02 | Would ranking before smoothing help? Could styles explain the age gap? | Ranking raised net return from 6.56% to 6.70%. Style adjustment brought the age gap above zero before costs only. I promoted a neutralized control to a parent for the next round. | 4 |
-| 03 | Could changing the order of smoothing and neutralization reduce overlap with existing signals? | The lowest correlation and the highest net return belonged to different candidates. Adjusting for style before smoothing produced a positive net return. I took a shorter lookback on that branch forward. | 8 |
-| 04 | What survives additional controls for turnover and short-term returns? | I split the changes. Longer smoothing raised annualized net return at 20 bp from 2.98% to 3.82%. Adding both controls brought it to −0.82%. Only this version met both overlap criteria, so I chose it as the next parent. | 6 |
-| 05 | Could lighter controls or shorter windows improve the middle deciles and net performance? | In the full A-share universe, all six beat the parent, four improved decile separation and none beat its matched twin. Selection is open. | 6 |
+## Revision history
 
-**All 31 reports were generated in one day.** The total includes controls, supplemental reports and the second branch in round one. Two parameter variants from round three received full reports in round four and became parents in their respective branches. Reruns and report completion add no research rounds.
+These five rounds follow the gains-only signal. The initial screen had different trading settings. Each comparison below uses portfolios rerun on matched terms within the round. Figures are annualized over the full A-share development sample, with a 20 bp round trip for net returns.
 
-## From one brief to six comparable reports
+| Round | Change | Evidence and selection |
+| :--- | :--- | :--- |
+| 1 | Extend smoothing and test the age gap between the two populations. | One smoothing variant gained 0.65 percentage points gross and 4.28 points net. Both the smoothing and age-gap branches continued. |
+| 2 | Rank before smoothing, adjust the age gap for styles and test age quantiles. | Ranking raised net return from 6.56% to 6.70%. Style adjustment turned the age gap positive before costs only. A neutralized control became an additional parent. |
+| 3 | Vary the order of smoothing and neutralization, the risk controls and the age statistic. | Among seven candidates, neutralization before smoothing brought net return above zero. A shorter lookback on this branch advanced to round four. |
+| 4 | Extend smoothing, then control for turnover and short-term returns. | Longer smoothing raised net return from 2.98% to 3.82%. Adding both controls lowered it to −0.82%. This version met the overlap criteria and became the common parent. |
+| 5 | Vary the additional risk controls or shorten the lookback. | All six variants beat the parent net of costs. Four improved decile separation. None beat its own all-holdings control. Selection remains open. |
 
-I fix the parent, the permitted changes and the comparisons. The agent writes configurations, checks data availability, runs a short test and schedules confirmed jobs in parallel. PySim calculates signals and portfolios. The agent prepares each report with annual results, deciles, style exposures, turnover and costs.
+The five batches generated 7, 4, 8, 6 and 6 reports on the same day. The 31 reports include controls, supplemental reports and the separate all-holdings branch, which had one round of its own. Reruns and supplemental reports carry the same round number.
 
-- **Six variants.** R1 weakens the final risk adjustment. R2 controls only for turnover at that step, R3 only for short-term returns. W1 through W3 keep both controls and use progressively longer lookbacks, all shorter than the parent.
-- **Six matched controls.** Each twin drops just the gain filter, keeping dates, universe, smoothing and risk adjustments fixed.
-- **One shared benchmark set.** The parent, reversal, size and value each ran in six universes. The log contains 24 runs. Each of the six reports references those same outputs, with matching configuration and P&L fingerprints. Rerunning them for each report would have taken 144 benchmark runs. Sharing saved 120 runs on this part of the workload.
+## Round-five design
 
-[Copy the three prompts and the research worksheet →](../research-card.md#english)
+The researcher fixed the common parent and the steps open to revision. The agent implemented six variants and six matched controls, checked short-window outputs and scheduled the runs by universe. Processing followed this order.
 
-## How costs change the answer
+**Average age → Style neutralization → Industry neutralization → Smoothing → Additional controls → Market neutralization**
 
-![At 20 bp round trip, annualized percentage-point spreads against the parent on the left and the all-holdings twin on the right.](../figures/pairs-en.png)
+| Version | Additional adjustment after smoothing | Lookback |
+| :--- | :--- | :--- |
+| Parent | Turnover and short-term returns | Baseline |
+| R1 | Equal blend of signals before and after the adjustment | Unchanged |
+| R2 | Turnover only | Unchanged |
+| R3 | Short-term returns only | Unchanged |
+| W1, W2, W3 | Both parent controls | Increasing, all shorter than baseline |
 
-Each row represents a universe and each column a variant. The left panel measures progress against the previous version. The right panel isolates the contribution of the gain filter.
+R3 and its parent share the same raw signal. Only the additional adjustment changes. R3 and its all-holdings control use different age definitions followed by identical processing. The two comparisons isolate different decisions.
 
-| Round trip | Beat parent | Beat all-holdings twin | Positive return |
+**Shared benchmarks.** The parent, reversal, size and value each ran in six universes. The resulting 24 runs supplied 144 references across six reports. Configuration and P&L fingerprints matched across reports, confirming reuse of identical outputs. This avoided 120 repeat benchmark runs relative to separate execution for each report. Each matched control ran separately.
+
+## Results by universe and cost assumption
+
+![At 20 bp round trip, annualized percentage-point spreads against the parent on the left and the matched control on the right.](../figures/pairs-en.png)
+
+Columns are variants and rows are universes. The left panel subtracts the parent and the right subtracts the matched control. The counts below use strictly positive differences. The 36 pairs share dates and some stocks.
+
+| Round trip | Beat parent | Beat matched control | Positive return |
 | ---: | ---: | ---: | ---: |
 | 0 bp | 34 / 36 | 32 / 36 | 36 / 36 |
 | 10 bp | 34 / 36 | 23 / 36 | 30 / 36 |
 | **20 bp** | **32 / 36** | **6 / 36** | **11 / 36** |
 | 30 bp | 31 / 36 | 0 / 36 | 0 / 36 |
 
-**Take R3 across all A-shares.** Its gross annualized return exceeded its twin’s by 1.81 percentage points, but its daily turnover was more than three times as high. At 20 bp round trip, the additional annualized cost of about 6.17 points wiped out the advantage.
+### All A-shares · R3
 
 | All A-shares | Daily turnover | Gross | Net at 10 bp | Net at 20 bp | Net at 30 bp |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -51,19 +64,24 @@ Each row represents a universe and each column a variant. The left panel measure
 | R3, gains only | 18.01% | 11.01% | 6.50% | 2.00% | −2.50% |
 | R3, all holdings | 5.66% | 9.20% | 7.78% | 6.37% | 4.95% |
 
-**The CSI 500 deserves a closer look.** At 20 bp, the six variants beat their controls by 0.38 to 1.64 points. Each still lost money, and every paired 95% interval included zero. I would next break down the gross return and turnover spreads by year to see whether a few periods explain the exception. That test remains open.
+R3 gained 2.82 percentage points in annualized net return over the parent, while its highest positive correlation with existing factors rose above the study’s preset limit. Relative to its all-holdings control, R3 led by 1.81 points before costs, trailed by 1.28 points at 10 bp round trip and trailed by 4.37 points at 20 bp.
 
-## Recalculate the tables
+### CSI 500
 
-From the repository root, run this command with Node.js. No packages are needed. It prints both matrices, the counts by universe and the four cost scenarios. Alternatively, filter the [CSV](comparisons.csv) by cost and universe and subtract the parent or the twin from each candidate.
+At 20 bp round trip, all six wins against matched controls came from the CSI 500. Net spreads ranged from 0.38 to 1.64 percentage points. Every candidate still lost money and all six paired 95% intervals included zero. The data do not establish a universe-specific effect.
+
+## Recalculate the results
+
+Run from the repository root. The first command prints the four cost scenarios for R3 across all A-shares. The second prints the matrices and counts across all universes.
 
 ```sh
+node docs/chip-age/compare.mjs Ashare R3
 node docs/chip-age/compare.mjs
 ```
 
-The [script](compare.mjs) reads 6 variants × 6 universes × 4 fee levels. Return columns are percentages. The final two columns give the paired interval bounds against the all-holdings twin in percentage points. The script summarizes the supplied intervals. The underlying daily records are private.
+The [CSV](comparisons.csv) contains 6 variants × 6 universes × 4 cost scenarios. Returns are percentages. The last two columns give the paired interval bounds against the all-holdings control in percentage points. The [script](compare.mjs) summarizes precomputed intervals. Daily records are private.
 
-### Evidence limits
+## Sample and limitations
 
 - The development window covers 1,703 trading days from January 4, 2016 to December 30, 2022. The simulation uses prior-day closing information and next-day 10 a.m. VWAP snapshots. Limit restrictions, partial fills and outstanding orders remain unverified.
 - Daily cost is simulated buy plus sell value times half the round-trip fee. Returns use fixed one-sided capital and arithmetic annualization over 250 days. Figures are rounded for display and spreads use higher precision.

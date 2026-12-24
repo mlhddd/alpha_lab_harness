@@ -2,27 +2,18 @@
 
 [筹码研究记录](chip-age/README.md) · [English](#english) · [首页](../README.md)
 
-## 我怎样把一轮研究交给 AI
+每个候选使用一份记录。实验前填写研究假设和比较条件，完成短窗后补充数据核验结果。保留原始预测，事后解释单独记录。
 
-我把浮盈筹码持有期第五轮的研究思路整理成三条示例指令，使用时分阶段发给 AI。
+<details>
+<summary>示例 · 第五轮浮盈筹码持有期实验的任务说明</summary>
 
-**① 先设计，等我选方向**
+1. **设计**　以第四轮选定版本为父版。分别提出调整附加风险控制和缩短回看期的方案，列明每版改动项、固定项和预期排序。研究员选定方案后再运行。
+2. **执行**　为每个候选建立仅取消浮盈筛选的配对对照。六个股票池分别运行。每池共用一份父版和三份风格参照，保存配置与盈亏流水指纹。
+3. **输出**　按股票池分行、候选分列，分别列示候选减父版、候选减配对对照的净年化收益差。标注符号相反的结果和缺失原因。完整保留六个候选，交由研究员评审。
 
-> 沿用我在第四轮选定的父版。分别考虑调整风险控制和改变回看期。用两只假想股票演示各方案怎样排序，什么情况下顺序会反过来？先列出预测和反例，等我确认方案并明确开跑。
+</details>
 
-**② 批量跑，给每个版本配一个对照**
-
-> 按确认的六个方案开跑。每版再复制一份，只去掉「仅统计浮盈筹码」这个条件，改用全部筹码。六个股票池分别跑，统一日期、成交规则和费用。父版和三个风格参照在每池各跑一次，核对配置和流水指纹后供六份报告共用。每个候选和配对对照单独跑。
-
-**③ 把例外交给我判断**
-
-> 按股票池分行、候选分列，给我两张六行六列的表。用候选的年化净收益分别减父版和配对对照。标出两项结论相反的格子、例外和缺失原因。保留全部结果，由我决定继续哪条线或停止，禁止按最高分自动晋级。
-
-这一步抓到了一个例外。按往返 20 bp 的开发期模拟结果，六版在全 A 股都超过父版，却都落后于各自的全部筹码对照。**中证 500 里，六版都超过了各自的对照，但扣费后仍然亏损。** 我会把这个差异记作待查问题。六个股票池共享部分股票和日期，不能当成六次独立验证。
-
-## 可复制的记录模板
-
-每个候选留一份。开跑前填好计划，短窗核对后补上实跑记录。保留最初的预测，把看完结果后想到的解释写在最后一节。
+## 记录模板
 
 ```md
 ## 问题与选择
@@ -69,27 +60,18 @@
 
 [Research notes](chip-age/README.en.md) · [中文](#因子研究记录) · [Home](../README.en.md)
 
-### How I direct the AI through one round
+Use one record per candidate. Complete the hypothesis and comparison fields before running. Add data checks after the short run and keep later interpretations separate from the original prediction.
 
-Here are three prompts adapted from round five of my study of holding periods for shares with unrealized gains. I send each prompt separately.
+<details>
+<summary>Example · Round-five holding-period experiment</summary>
 
-**① Design the test and wait for my decision**
+1. **Design.** Start from the selected round-four parent. Propose revisions to the extra risk controls or the lookback. Identify what changes, what stays fixed and which rankings should change. Wait for the researcher to select designs before running.
+2. **Execution.** Build an all-holdings control for each candidate by dropping only the gain filter. Run the six universes separately. Within each universe, reuse the parent and three style benchmarks. Record configuration and P&L fingerprints.
+3. **Output.** Use rows for universes and columns for candidates. Report annualized net spreads against the parent and the matched control in separate tables. Flag disagreements and explain missing entries. Retain all six variants for review.
 
-> Start from the parent I selected in round four. Explore changes to risk controls and lookback periods separately. Use two hypothetical stocks to show how each proposal ranks them and when their order might reverse. State the prediction and what would contradict it. Wait for me to select the designs and authorize the run.
+</details>
 
-**② Run the batch with a matched control for each candidate**
-
-> Run the six designs I approved. Make a copy of each and change just one thing. Include all shares in the holding-period estimate, regardless of unrealized gains. Use the same dates, execution rules and fees in each of six universes. Run the parent and three style benchmarks once per universe. Verify configuration and P&L fingerprints and reuse the outputs in all six reports. Run each candidate and matched control separately.
-
-**③ Show me the exceptions**
-
-> Give me two six-by-six tables with universes in rows and candidates in columns. Show annualized net returns relative to the parent in the first and relative to the matched controls in the second. Flag conflicting signs, exceptions and missing data. Keep every result. Never advance the top scorer automatically. I’ll choose which branches to pursue or whether to stop.
-
-One exception stood out. In the development simulation at 20 bp round trip, all six candidates beat the parent in the full A-share universe, yet all six trailed their matched controls. **In the CSI 500, all six beat their controls but still lost money after costs.** I’d log that difference for follow-up. The universes share stocks and dates, so these comparisons do not constitute six independent tests.
-
-### Reusable research record
-
-Copy once per candidate. Fill in the plan before running, then add evidence from the short test. Preserve the original predictions and put later explanations in the final section.
+### Experiment record
 
 ```md
 ## Question and selection

@@ -19,38 +19,66 @@ for (const line of lines) {
   const key = [bp, pool, id].join('/');
   assert(!grid.has(key), 'Duplicate ' + key);
   assert(lo <= hi, 'Invalid interval in ' + key);
-  grid.set(key, { net, parent, vsParent: net - parent, vsAll: net - all, lo, hi });
+  grid.set(key, { net, parent, all, vsParent: net - parent, vsAll: net - all, lo, hi });
 }
 assert.equal(grid.size, costs.length * pools.length * variants.length, 'Incomplete comparison grid');
 
-const summarize = rows => ({
-  pairs: rows.length,
-  beatParent: rows.filter(x => x.vsParent > 0).length,
-  beatAllHoldings: rows.filter(x => x.vsAll > 0).length,
-  positiveNet: rows.filter(x => x.net > 0).length,
-});
-const byCost = {};
-for (const bp of costs) {
-  const byPool = pools.map(pool => {
-    const rows = variants.map(id => grid.get([bp, pool, id].join('/')));
-    assert.equal(new Set(rows.map(r => r.parent)).size, 1, 'Inconsistent parent in ' + pool);
-    return rows;
-  });
-  byCost[bp + ' bp'] = summarize(byPool.flat());
-  if (bp !== 20) continue;
+// Input percentages have four decimal places. Round differences only after subtraction.
+function format(value, signed = false) {
+  const sign = value < 0 ? '-' : signed && value > 0 ? '+' : '';
+  return sign + (Math.round(Math.abs(value) / 100) / 100).toFixed(2);
+}
 
-  for (const field of ['vsParent', 'vsAll']) {
-    console.log('20 bp round trip / ' + field + ' / annualized percentage points');
+const args = process.argv.slice(2);
+if (args.length) {
+  const [pool, id] = args;
+  if (args.length !== 2 || !pools.includes(pool) || !variants.includes(id)) {
+    console.error('Usage: node docs/chip-age/compare.mjs [universe variant]');
+    console.error('Universes:', pools.join(', '), '\nVariants:', variants.join(', '));
+    process.exit(1);
+  }
+  console.log(pool, id, '/ annualized returns (%) and spreads (pp)');
+  console.table(costs.map(bp => {
+    const row = grid.get([bp, pool, id].join('/'));
+    return {
+      bp, candidate: format(row.net), parent: format(row.parent), allHoldings: format(row.all),
+      vsParent: format(row.vsParent, true), vsAll: format(row.vsAll, true),
+    };
+  }));
+} else {
+  printSummary();
+}
+
+function printSummary() {
+  const summarize = rows => ({
+    pairs: rows.length,
+    beatParent: rows.filter(x => x.vsParent > 0).length,
+    beatAllHoldings: rows.filter(x => x.vsAll > 0).length,
+    positiveNet: rows.filter(x => x.net > 0).length,
+  });
+  const byCost = {};
+  for (const bp of costs) {
+    const byPool = pools.map(pool => {
+      const rows = variants.map(id => grid.get([bp, pool, id].join('/')));
+      assert.equal(new Set(rows.map(r => r.parent)).size, 1, 'Inconsistent parent in ' + pool);
+      return rows;
+    });
+    byCost[bp + ' bp'] = summarize(byPool.flat());
+    if (bp !== 20) continue;
+
+    for (const field of ['vsParent', 'vsAll']) {
+      console.log('20 bp round trip / ' + field + ' / annualized percentage points');
+      console.table(Object.fromEntries(byPool.map((rows, i) => [
+        pools[i], Object.fromEntries(rows.map((r, j) => [
+          variants[j], format(r[field], true),
+        ])),
+      ])));
+    }
+    console.log('20 bp round trip / counts by universe');
     console.table(Object.fromEntries(byPool.map((rows, i) => [
-      pools[i], Object.fromEntries(rows.map((r, j) => [
-        variants[j], (r[field] > 0 ? '+' : '') + (Math.round(Math.abs(r[field]) / 100) * Math.sign(r[field]) / 100).toFixed(2),
-      ])),
+      pools[i], { ...summarize(rows), vsAllCIIncludesZero: rows.filter(r => r.lo <= 0 && r.hi >= 0).length },
     ])));
   }
-  console.log('20 bp round trip / counts by universe');
-  console.table(Object.fromEntries(byPool.map((rows, i) => [
-    pools[i], { ...summarize(rows), vsAllCIIncludesZero: rows.filter(r => r.lo <= 0 && r.hi >= 0).length },
-  ])));
+  console.log('Counts across all 36 variant-universe pairs');
+  console.table(byCost);
 }
-console.log('Counts across all 36 variant-universe pairs');
-console.table(byCost);

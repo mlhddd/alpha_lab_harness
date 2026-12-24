@@ -1,51 +1,62 @@
-![AlphaLab · AI-assisted factor research](docs/figures/alphalab-en.png)
+# AlphaLab
 
-[中文](README.md) · [Five research rounds](docs/chip-age/README.en.md) · [Project brief PDF](docs/brief-en.pdf) · [AI prompts](docs/research-card.md#english) · [Paired results CSV](docs/chip-age/comparisons.csv)
+AlphaLab is a PySim workflow for researching equity factors in China’s A-share market. Researchers define the hypothesis, choose controls and select branches for further testing. An AI agent implements the signals, schedules parallel PySim runs and pairs the results. Each revision records its parent, comparisons and selection rationale.
 
-# How I use AI to develop equity factors
+[中文](README.md) · [Experiment template](docs/research-card.md#english) · [Holding-period study](docs/chip-age/README.en.md) · [Project brief PDF](docs/brief-en.pdf)
 
-AlphaLab is the workflow I built around PySim for Chinese A-shares. I set the hypothesis, choose the controls and decide which version to build on next. An AI agent generates and implements candidates, schedules parallel backtests and assembles the evidence for review.
+## Research workflow
 
-In a study of investor holding periods, **five rounds produced 31 reports in one day**, including controls and supplemental reports. In round five alone, sharing benchmarks saved **120 repeat runs** compared with rerunning them for every report.
+<picture>
+  <source media="(max-width: 560px)" srcset="docs/figures/workflow-en-mobile.svg">
+  <img alt="The researcher designs the study. The agent implements factors, runs PySim by universe and compares results. The researcher reviews the evidence and selects a parent or archives the results." src="docs/figures/workflow-en.svg" width="100%">
+</picture>
 
-## Why I built on a losing version
+**Study design.** State the predicted ranking of stocks and the conditions under which the signal should outperform a simple control. Set the sample dates, data availability cutoff, execution window and retention criteria before running the experiment.
 
-Consider two stocks with the same average holding period. In one, the shares showing a paper gain have been held longer. **Does measuring age only on those shares improve stock selection?** I estimate holding periods from historical trades and turnover, then ask the agent to turn that question into competing signals.
+**Implementation and backtesting.** The agent derives variants from the selected version and checks data coverage, individual scores and positions on a short window. PySim runs each universe using its historical membership. Shared parent portfolios and style benchmarks run once per universe within a batch.
 
-In round four, one variant’s annualized net return fell from **2.98% to −0.82%**. I asked the agent to test the changes separately. Longer smoothing raised the return to **3.82%**. It turned negative only after we added controls for turnover and short-term returns.
+**Review.** Compare each variant with its parent to measure the effect of the revision, then with a matched control to isolate the feature under study. Both comparisons use the same dates and universe. Researchers review rank IC, decile returns, trading costs and style exposure before selecting branches. Dates used for selection are excluded from independent validation.
 
-This was the only variant that met both criteria for limiting overlap with existing factors. I chose it as the parent for round five. Which control could I relax to recover performance, and how much did the gain filter itself contribute?
+## Example · Holding periods for shares with unrealized gains
 
-> **My instructions, adapted from the round-five plan**
->
-> Start from the same parent. Change the risk controls in three variants and shorten the lookback in three more. For each, build a twin that drops only the gain filter.
->
-> Run each universe separately. Show two tables, one against the parent and one against each variant’s twin. Flag disagreements and keep every version for my review.
+Historical trading prices approximate each cohort’s cost basis. Subsequent turnover reduces its estimated remaining weight. The signal measures the weighted average age of cohorts with estimated costs below the previous trading day’s close. The hypothesis is that restricting this estimate to shares held at a gain improves stock selection relative to using all shares.
 
-[Follow the five decisions →](docs/chip-age/README.en.md) · [Copy the prompts →](docs/research-card.md#english)
+### From round four to round five
 
-## What can six reports share?
+Round four isolated two changes. Longer smoothing raised annualized net return across all A-shares from 2.98% to 3.82%. Controlling for both turnover and short-term returns after smoothing then reduced it to −0.82%. This version met the study’s overlap criteria against existing factors. The researcher selected it as the parent for round five to test the controls separately.
 
-| Task | How I direct the agent |
-| :--- | :--- |
-| Generate | Build six variants and six twins. Check rankings on two hypothetical stocks and verify signals and holdings on a short window. |
-| Reuse | Run the parent, reversal, size and value once per universe. Across six universes, **24 runs supply 144 references in six reports**. Log configuration and P&L fingerprints. Run each matched control separately. |
-| Review | Pair results by date and universe at four cost assumptions. I start with disagreements, then check turnover, deciles and annual performance. |
+Variant `R3` retained the age calculation, style and industry neutralization, smoothing and final market neutralization. Only the additional adjustment after smoothing changed, as shown in pseudocode.
 
-## Did the gain filter earn its place?
+```diff
+- residualize(smoothed_age, [turnover, short_term_return])
++ residualize(smoothed_age, [short_term_return])
+```
 
-In the full A-share development sample at 20 bp round trip, **all six variants beat the parent on annualized net return. Every one trailed its own all-holdings twin.**
+The agent also generated a matched control. It applied the same processing to the weighted average age of all shares, dropping only the gain filter. Each of the six variants had its own control. The parent and three style benchmarks ran once per universe, so all six reports shared 24 benchmark results.
 
-![At 20 bp round trip, 32 of 36 comparisons beat the parent. Only six beat the matched control, all in the CSI 500.](docs/figures/pairs-en.png)
+### Paired results
 
-Take **R3** in the first row. It beat the parent by **2.82 percentage points** but trailed its twin by **4.37 points**. Its higher gross return came with average daily turnover of 18.01%, versus 5.66% for the twin. Trading costs reversed the ranking.
+All A-shares, January 2016 to December 2022. Net returns assume 20 bp round trip.
 
-The **CSI 500** was the only universe where every variant beat its twin. Each still lost money after costs, and all six paired 95% intervals included zero. That leaves a question for the next round. Selection remains open.
+| Portfolio | Annual gross | Daily turnover | Annual net |
+| :--- | ---: | ---: | ---: |
+| Round-four parent | 8.35% | 18.33% | −0.82% |
+| R3 · Gains only | 11.01% | 18.01% | 2.00% |
+| R3 · All holdings | 9.20% | 5.66% | 6.37% |
 
-[Inspect the cost scenarios](docs/chip-age/README.en.md#how-costs-change-the-answer) · [Recalculate the figures with Node.js](docs/chip-age/README.en.md#recalculate-the-tables)
+- **Risk adjustment.** R3 gained 2.82 percentage points in annualized net return over its parent. Its highest positive correlation with existing factors also rose above the study’s preset limit.
+- **Gain filter.** R3 led its all-holdings control by 1.81 points before costs. Average daily turnover rose from 5.66% to 18.01%, leaving R3 4.37 points behind after costs.
 
----
+[Five rounds of decisions, six universes and cost sensitivity](docs/chip-age/README.en.md)
 
-**Scope** · Development sample from January 2016 through December 2022. Net returns use 20 bp round trip and next-day 10 a.m. price snapshots. The universes overlap. Execution under trading constraints and independent holdout performance remain unverified. This repository shares the design, aggregates and a calculation tool. Internal implementations and stock-level records remain private.
+## Recalculate the results
 
-[Methodology](docs/workflow-en.md) · [Earlier research](docs/case/README.en.md)
+Run from the repository root with Node.js. No third-party dependencies are required.
+
+```sh
+node docs/chip-age/compare.mjs Ashare R3
+```
+
+Omit the arguments to summarize all six variants, six universes and four cost assumptions. The [script](docs/chip-age/compare.mjs) reads [public aggregates](docs/chip-age/comparisons.csv). It runs without the internal PySim environment or stock-level data.
+
+This development study used next-day 10 a.m. VWAP snapshots. Price-limit restrictions, partial fills and outstanding orders remain unverified. No independent holdout was used.
