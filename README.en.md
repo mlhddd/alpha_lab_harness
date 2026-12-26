@@ -1,6 +1,6 @@
 # AlphaLab
 
-AlphaLab is a PySim workflow for researching equity factors in China’s A-share market. Researchers define the hypothesis, choose controls and select branches for further testing. An AI agent implements the signals, schedules parallel PySim runs and pairs the results. Each revision records its parent, comparisons and selection rationale.
+AlphaLab is a PySim workflow for equity factor research in China’s A-share market. Researchers define hypotheses, choose controls and decide which variants to retain. AI agents implement factors, check inputs and code, analyze backtests and review data mining risk. Once a researcher freezes a version, a submission agent verifies and uploads it.
 
 [中文](README.md) · [Experiment template](docs/research-card.md#english) · [Holding-period study](docs/chip-age/README.en.md) · [Project brief PDF](docs/brief-en.pdf)
 
@@ -8,14 +8,18 @@ AlphaLab is a PySim workflow for researching equity factors in China’s A-share
 
 <picture>
   <source media="(max-width: 560px)" srcset="docs/figures/workflow-en-mobile.svg">
-  <img alt="The researcher designs the study. The agent implements factors, runs PySim by universe and compares results. The researcher reviews the evidence and selects a parent or archives the results." src="docs/figures/workflow-en.svg" width="100%">
+  <img alt="Two agents check data timing and implementation before PySim runs. The researcher reviews paired comparisons and an independent assessment of data mining risk, then selects a parent or freezes a version for verification and upload." src="docs/figures/workflow-en.svg" width="100%">
 </picture>
 
-**Study design.** State the predicted ranking of stocks and the conditions under which the signal should outperform a simple control. Set the sample dates, data availability cutoff, execution window and retention criteria before running the experiment.
+**Factor design.** The researcher specifies the predicted stock ranking and when the factor should outperform a simple control. Before the run, the researcher fixes the sample dates, data availability cutoff, execution window and retention criteria. The coding agent builds each variant and its configuration from the selected parent.
 
-**Implementation and backtesting.** The agent derives variants from the selected version and checks data coverage, individual scores and positions on a short window. PySim runs each universe using its historical membership. Shared parent portfolios and style benchmarks run once per universe within a batch.
+**Pre-run checks.** Two agents work in parallel. One checks for look-ahead bias by verifying that each input was available when the signal was formed. The other checks the code or expression against the interface, operator rules and experimental design. A short run then checks data coverage, individual stock scores and positions.
 
-**Review.** Compare each variant with its parent to measure the effect of the revision, then with a matched control to isolate the feature under study. Both comparisons use the same dates and universe. Researchers review rank IC, decile returns, trading costs and style exposure before selecting branches. Dates used for selection are excluded from independent validation.
+**Analysis and review.** PySim backtests each universe using its historical membership. Shared parent portfolios and style benchmarks run once per universe per batch. On the same dates and in the same universe, the analysis agent compares each variant with its parent to measure the effect of the revision and with a matched control to isolate the feature under study.
+
+A separate agent reviews factor complexity and trial history. It compares parameters, thresholds and conditional branches with the parent and identifies windows or combinations repeatedly tested on the same development sample. This flags potential overfitting and data mining risk. **The review uses no out-of-sample results.**
+
+**Decision and release.** The researcher weighs the review alongside rank IC, decile returns, trading costs and style exposure, then selects a parent for the next round, archives the work or freezes a version. Dates used for selection are excluded from independent validation. The submission agent checks the package against the frozen version and uploads only expressions or code that meet the target platform’s requirements.
 
 ## Example · Holding periods for shares with unrealized gains
 
