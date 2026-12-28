@@ -2,7 +2,7 @@
 
 AlphaLab is a PySim workflow for equity factor research in China’s A-share market. Researchers define hypotheses, choose controls and decide which variants to retain. AI agents implement factors, check inputs and code, analyze backtests and review data mining risk. Once a researcher freezes a version, a submission agent verifies and uploads it.
 
-[中文](README.md) · [Experiment template](docs/research-card.md#english) · [Holding-period study](docs/chip-age/README.en.md) · [Project brief PDF](docs/brief-en.pdf)
+[中文](README.md) · [Experiment template](docs/research-card.md#english) · [Unrealized gains and reversal](#chip-evolution) · [Project brief PDF](docs/brief-en.pdf)
 
 ## Research workflow
 
@@ -21,46 +21,82 @@ A separate agent reviews factor complexity and trial history. It compares parame
 
 **Decision and release.** The researcher weighs the review alongside rank IC, decile returns, trading costs and style exposure, then selects a parent for the next round, archives the work or freezes a version. Dates used for selection are excluded from independent validation. The submission agent checks the package against the frozen version and uploads only expressions or code that meet the target platform’s requirements.
 
-## Example · Holding periods for shares with unrealized gains
+<a name="chip-evolution"></a>
 
-Historical trading prices approximate each cohort’s cost basis. Subsequent turnover reduces its estimated remaining weight. The signal measures the weighted average age of cohorts with estimated costs below the previous trading day’s close. The hypothesis is that restricting this estimate to shares held at a gain improves stock selection relative to using all shares.
+## Example · Unrealized gains, momentum and reversal
 
-### From round four to round five
+When a stock trades above its estimated cost basis, should we expect a reversal? When the market as a whole is in profit, should we favor momentum? These questions use different information. One asks whether a stock’s recent trend will persist. The other asks which stocks tend to outperform in a given market environment.
 
-Round four isolated two changes. Longer smoothing raised annualized net return across all A-shares from 2.98% to 3.82%. Controlling for both turnover and short-term returns after smoothing then reduced it to −0.82%. This version met the study’s overlap criteria against existing factors. The researcher selected it as the parent for round five to test the controls separately.
+<p align="center">
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/chip-evolution/tree-en-mobile.png">
+  <img width="740" src="docs/chip-evolution/tree-en.png" alt="Stock and market hypotheses lead to separate experiments and three factors that combine both perspectives.">
+</picture>
+</p>
 
-Variant `R3` retained the age calculation, style and industry neutralization, smoothing and final market neutralization. Only the additional adjustment after smoothing changed, as shown in pseudocode.
+**Stock-level experiments** Restricting VWAPSign to stocks that had risen and showed an unrealized gain produced VWAPUp. A separate branch started with abrupt changes between gains and losses. Measuring how far each stock diverged from its usual level produced VWAPDev.
 
-```diff
-- residualize(smoothed_age, [turnover, short_term_return])
-+ residualize(smoothed_age, [short_term_return])
-```
+**Market-level experiments** After comparing monthly, weekly and daily updates, the researchers chose the daily version of ChipSign. Round one added a short-term pullback and three-day smoothing to produce ChipRev3. Round two restarted from ChipSign and reduced the weights of popular stocks with unrealized gains. Round three isolated the effect of that adjustment. Round four combined attention with a rising cost basis to produce ChipAtt.
 
-The agent also generated a matched control. It applied the same processing to the weighted average age of all shares, dropping only the gain filter. Each of the six variants had its own control. The parent and three style benchmarks ran once per universe, so all six reports shared 24 benchmark results.
+**Joint experiment** ChipDual began as a separate study. Holding the market classification fixed, the researchers compared three stock characteristics — the size of the unrealized gain, its sign and the share of holdings in profit. They retained the size of the gain.
 
-### Paired results
+### Factor performance
 
-All A-shares, January 2016 to December 2022. Net returns assume 20 bp round trip.
-
-| Portfolio | Annual gross | Daily turnover | Annual net |
+| Factor | Annualized return | Sharpe | Fitness |
 | :--- | ---: | ---: | ---: |
-| Round-four parent | 8.35% | 18.33% | −0.82% |
-| R3 · Gains only | 11.01% | 18.01% | 2.00% |
-| R3 · All holdings | 9.20% | 5.66% | 6.37% |
+| VWAPSign | 18.36% | 3.52 | 1.90 |
+| VWAPUp | 26.72% | 3.83 | 2.90 |
+| VWAPDev | 21.58% | 4.16 | 2.43 |
+| ChipSign | 17.36% | 1.75 | 1.50 |
+| **ChipRev3** | **20.02%** | **2.39** | **2.12** |
+| **ChipDual** | **9.69%** | **1.80** | **1.59** |
+| **ChipAtt** | **11.57%** | **2.33** | **1.54** |
 
-- **Risk adjustment.** R3 gained 2.82 percentage points in annualized net return over its parent. Its highest positive correlation with existing factors also rose above the study’s preset limit.
-- **Gain filter.** R3 led its all-holdings control by 1.81 points before costs. Average daily turnover rose from 5.66% to 18.01%, leaving R3 4.37 points behind after costs.
+[Summary](docs/chip-evolution/metrics.csv) · [Download the interactive report in Chinese](https://github.com/mlhddd/alpha_lab_harness/raw/refs/heads/main/docs/chip-evolution/index.html) · [Daily portfolio returns](docs/chip-evolution/daily-returns.csv) · [Recalculated historical metrics](docs/chip-evolution/historical-metrics.csv)
 
-[Five rounds of decisions, six universes and cost sensitivity](docs/chip-age/README.en.md)
+Open the downloaded HTML file in a browser to switch between three groups, explore cumulative returns and compare pairs of factors.
 
-## Recalculate the results
+The summary figures for VWAPSign, VWAPUp and VWAPDev differ from the metrics recalculated from historical returns. The curves and heatmaps use the historical series.
 
-Run from the repository root with Node.js. No third-party dependencies are required.
+The seven portfolios use 10:00 snapshots of the full A-share universe with zero round-trip costs. Six series start on 4 January 2016 and ChipAtt starts on 6 August 2018. All end on 30 June 2022. Including earlier simulations over separate periods and their controls, the CSV contains 23 distinct series. Returns are decimals. A blank means the date falls outside coverage. A zero records a day with zero return.
 
-```sh
-node docs/chip-age/compare.mjs Ashare R3
-```
+### How similar are the returns?
 
-Omit the arguments to summarize all six variants, six universes and four cost assumptions. The [script](docs/chip-age/compare.mjs) reads [public aggregates](docs/chip-age/comparisons.csv). It runs without the internal PySim environment or stock-level data.
+<picture>
+  <source media="(max-width: 560px)" srcset="docs/chip-evolution/heatmap-en-mobile.png">
+  <img width="100%" src="docs/chip-evolution/heatmap-en.png" alt="Over 946 shared trading days, 15 of 21 pairs have an absolute correlation below 0.30 in daily gross returns.">
+</picture>
 
-This development study used next-day 10 a.m. VWAP snapshots. Price-limit restrictions, partial fills and outstanding orders remain unverified. No independent holdout was used.
+[Pairwise correlations for all three groups](docs/chip-evolution/correlations.csv)
+
+## Research takeaways
+
+The clearest finding is that **stock-level reversal weakens when the market shows an unrealized gain**. Whether to follow a trend or buy a pullback depends on the forecast horizon, the control and trading costs.
+
+### Reversal weakens, but the evidence for momentum remains uncertain
+
+Across A-shares, the mean daily rank IC between a stock’s unrealized return and its next-day return was −0.0184 when the market showed a loss and +0.0088 when it showed a gain. The difference was 0.0272, with a 95% interval of [0.0130, 0.0414]. The interval for the gain period alone was [−0.0019, 0.0196], which includes zero. Among profitable months, larger market gains did not consistently predict stronger momentum.
+
+**Next test** Separate the sign of the market gain from its size and fix the groups before examining new data.
+
+### How much does the cost basis add?
+
+In a separate set of 10:00 A-share snapshots, both strategies switched direction with the market. After 20 bp of round-trip costs, ChipDual returned 3.97% annualized, trailing a simple price-return control at 5.11% by 1.14 percentage points. This comparison leaves the incremental value of the cost basis unproven.
+
+**Next test** Keep both a fixed reversal strategy and a price-return control that switches direction. Use them to measure the contribution of each change separately.
+
+### Faster updates can cost more than they earn
+
+In the earlier simulations, daily updates lifted gross annualized returns from 11.73% to 12.28% relative to monthly updates. Average daily turnover rose from 6.81% to 21.97%. At 20 bp round trip, net annualized returns fell from 8.20% to 0.84%. All three early joint experiments also lost money after costs. A portfolio can outperform its control and still lose money.
+
+**Next test** Compare net returns and net improvements over controls on the same dates and universe. Check costs against simulated traded value.
+
+### Related ideas can produce very different portfolios
+
+Over 946 shared trading days, daily returns for VWAPSign and ChipDual had a correlation of −0.003. For VWAPSign and VWAPDev it was 0.892. Low return correlation alone cannot establish that two economic mechanisms are independent.
+
+**Next test** Examine common holdings and style exposures in highly correlated pairs before testing for new information.
+
+These findings use overlapping development samples and have yet to undergo independent validation. The snapshots do not verify price-limit restrictions, partial fills or carryover of unfilled orders. Interpret snapshots and the earlier simulations separately.
+
+[Research notes in Chinese](docs/chip-evolution/research-note.md) · [Machine-readable notes](docs/chip-evolution/research-note.json) · [Related example · Holding periods](docs/chip-age/README.en.md)
