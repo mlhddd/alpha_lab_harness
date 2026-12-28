@@ -1,4 +1,4 @@
-[首页](../../README.md)　/　[English](README.en.md)　/　[本案例简报 PDF](brief-zh.pdf)　/　[汇总数据 CSV](summary.csv)
+[首页](../../README.zh-CN.md)　/　[English](README.en.md)　/　[本案例简报 PDF](brief-zh.pdf)　/　[汇总数据 CSV](summary.csv)
 
 # 筹码结构与动量反转
 
@@ -155,6 +155,6 @@ Barra 诊断使用目标权重，归因金额和实际流水未完全对齐，�
 
 ---
 
-[查看 23 行汇总数据](summary.csv) · [当前流程](../../README.md) · [如何登记一项新研究](../research-card.md)
+[查看 23 行汇总数据](summary.csv) · [当前流程](../../README.zh-CN.md) · [如何登记一项新研究](../research-card.md)
 
 数据来自该历史批次的开发期对照、月度复核及交付验证记录。CSV 的 `reversal` 和 `switch` 分别代表固定反转和盈亏切换。百分比以百分点数值存储，夏普为比率。精确参数、逐日数据、内部代码及原始交付文件不在公开范围内。

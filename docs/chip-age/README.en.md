@@ -1,6 +1,6 @@
 # Holding periods for shares with unrealized gains
 
-[AlphaLab](../../README.en.md) · [中文](README.md) · [Experiment template](../research-card.md#english) · [Data](comparisons.csv) · [Calculation script](compare.mjs)
+[AlphaLab](../../README.md) · [中文](README.md) · [Experiment template](../research-card.md#english) · [Data](comparisons.csv) · [Calculation script](compare.mjs)
 
 ## Signal definition
 

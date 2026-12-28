@@ -1,6 +1,6 @@
 # Research notes on Chinese A-shares
 
-[Home](../README.en.md) · [中文](workflow-zh.md) · [Print edition](factor-research-workflow-en.pdf) · [Worksheet](research-card.md#english)
+[Home](../README.md) · [中文](workflow-zh.md) · [Print edition](factor-research-workflow-en.pdf) · [Worksheet](research-card.md#english)
 
 This methods note uses hypothetical examples. For the historical development results, see the [cost basis study](case/README.en.md).
 

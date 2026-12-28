@@ -1,6 +1,6 @@
 # 因子研究记录
 
-[筹码研究记录](chip-age/README.md) · [English](#english) · [首页](../README.md)
+[筹码研究记录](chip-age/README.md) · [English](#english) · [首页](../README.zh-CN.md)
 
 每个候选使用一份记录。实验前填写研究假设和比较条件，完成短窗后补充数据核验结果。保留原始预测，事后解释单独记录。
 
@@ -58,7 +58,7 @@
 
 ## English
 
-[Research notes](chip-age/README.en.md) · [中文](#因子研究记录) · [Home](../README.en.md)
+[Research notes](chip-age/README.en.md) · [中文](#因子研究记录) · [Home](../README.md)
 
 Use one record per candidate. Complete the hypothesis and comparison fields before running. Add data checks after the short run and keep later interpretations separate from the original prediction.
 

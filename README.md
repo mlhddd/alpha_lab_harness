@@ -1,48 +1,50 @@
 # AlphaLab
 
-AlphaLab 是一套基于 PySim 的 A 股因子研究工作流。研究员提出假设、选择对照并决定版本去留。多个 AI Agent 分别负责因子实现、数据与代码核验、回测分析和数据挖掘风险审查。研究员冻结版本后，打包检查员核验并上传。
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-[English](README.en.md) · [实验记录模板](docs/research-card.md) · [筹码盈亏与动量反转](#chip-evolution) · [项目简报 PDF](docs/brief-zh.pdf)
+AlphaLab is a PySim workflow for equity factor research in China’s A-share market. Researchers define hypotheses, choose controls and decide which variants to retain. AI agents implement factors, check inputs and code, analyze backtests and review data mining risk. Once a researcher freezes a version, a submission agent verifies and uploads it.
 
-## 研究流程
+[Python scripts](scripts/) · [Daily returns for 7 factors](data/daily-returns.csv) · [Unrealized gains and reversal](#chip-evolution) · [Experiment template](docs/research-card.md#english) · [Project brief PDF](docs/brief-en.pdf)
+
+## Research workflow
 
 <picture>
-  <source media="(max-width: 560px)" srcset="docs/figures/workflow-zh-mobile.svg">
-  <img alt="未来函数和实现规范检查通过后，研究员结合配对分析与独立的复杂度审查选择下一轮父版，或冻结版本交由打包检查员核验上传。" src="docs/figures/workflow-zh.svg" width="100%">
+  <source media="(max-width: 560px)" srcset="docs/figures/workflow-en-mobile.svg">
+  <img alt="Two agents check data timing and implementation before PySim runs. The researcher reviews paired comparisons and an independent assessment of data mining risk, then selects a parent or freezes a version for verification and upload." src="docs/figures/workflow-en.svg" width="100%">
 </picture>
 
-**候选构建**　研究员写明预期的股票排序，以及候选因子应在什么条件下优于简单对照。回测前固定样本区间、数据可见时点、成交窗口和保留条件。实现 Agent 从研究员选定的版本（父版）出发，编写候选因子和实验配置。
+**Factor design.** The researcher specifies the predicted stock ranking and when the factor should outperform a simple control. Before the run, the researcher fixes the sample dates, data availability cutoff, execution window and retention criteria. The coding agent builds each variant and its configuration from the selected parent.
 
-**回测前核验**　两个 Agent 并行检查。未来函数检查员逐项核对生成信号时能否取得所用数据。实现规范检查员核对代码或表达式是否符合接口、算子和实验约定。通过核验后，先用短期样本检查数据覆盖、逐股信号和持仓。
+**Pre-run checks.** Two agents work in parallel. One checks for look-ahead bias by verifying that each input was available when the signal was formed. The other checks the code or expression against the interface, operator rules and experimental design. A short run then checks data coverage, individual stock scores and positions.
 
-**分析与审查**　PySim 按各股票池的历史成分分别回测，同批共用的父组合和风格参照在每个池只运行一次。分析 Agent 在相同股票池和日期内，分别计算候选相对父版和配对对照的收益差，衡量修改效果和目标特征的贡献。
+**Analysis and review.** PySim backtests each universe using its historical membership. Shared parent portfolios and style benchmarks run once per universe per batch. On the same dates and in the same universe, the analysis agent compares each variant with its parent to measure the effect of the revision and with a matched control to isolate the feature under study.
 
-复杂度审查员独立检查因子构造和试验历史。它比较候选与父版的参数、阈值和条件分支，追溯同一开发期内反复筛选过的窗口和组合，提示潜在的过拟合与数据挖掘风险。**这项审查不使用样本外结果。**
+A separate agent reviews factor complexity and trial history. It compares parameters, thresholds and conditional branches with the parent and identifies windows or combinations repeatedly tested on the same development sample. This flags potential overfitting and data mining risk. **The review uses no out-of-sample results.**
 
-**决策与交付**　研究员结合审查意见、Rank IC、十分组收益、交易成本和风格暴露，决定是选定父版继续迭代，还是将当前版本存档或冻结。用于选型的日期不再用于独立验收。打包检查员核对待交付内容与冻结版本是否一致，只上传符合目标平台要求的表达式或代码。
+**Decision and release.** The researcher weighs the review alongside rank IC, decile returns, trading costs and style exposure, then selects a parent for the next round, archives the work or freezes a version. Dates used for selection are excluded from independent validation. The submission agent checks the package against the frozen version and uploads only expressions or code that meet the target platform’s requirements.
 
 <a name="chip-evolution"></a>
 
-## 示例 · 筹码盈亏与动量反转
+## Example · Unrealized gains, momentum and reversal
 
-同样是浮盈，个股研究尝试做反转，市场研究却尝试做动量。前者用个股盈亏判断近期涨势能否延续，后者用大盘盈亏判断哪类股票更有优势。
+When a stock trades above its estimated cost basis, should we expect a reversal? When the market as a whole is in profit, should we favor momentum? These questions use different information. One asks whether a stock’s recent trend will persist. The other asks which stocks tend to outperform in a given market environment.
 
 <p align="center">
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/chip-evolution/tree-mobile.png">
-  <img width="740" src="docs/chip-evolution/tree.png" alt="从个股与市场盈亏两条研究路径，到三个交叉研究因子的竖向迭代树">
+  <source media="(max-width: 640px)" srcset="docs/chip-evolution/tree-en-mobile.png">
+  <img width="740" src="docs/chip-evolution/tree-en.png" alt="Stock and market hypotheses lead to separate experiments and three factors that combine both perspectives.">
 </picture>
 </p>
 
-**个股线**　研究员将 VWAPSign 的反转信号限制在上涨后浮盈的股票上，得到 VWAPUp。另一条分支从盈亏状态突变出发，改看偏离自身常态的程度，得到 VWAPDev。
+**Stock-level experiments** Restricting VWAPSign to stocks that had risen and showed an unrealized gain produced VWAPUp. A separate branch started with abrupt changes between gains and losses. Measuring how far each stock diverged from its usual level produced VWAPDev.
 
-**市场线**　比较月更、周更和日更后，研究员选择日更的 ChipSign 继续迭代。第一轮加入短期回调并平滑，得到 ChipRev3。第二轮回到 ChipSign，对热门股降权。第三轮单独提取降权带来的变化，第四轮再结合持仓成本上移，得到 ChipAtt。
+**Market-level experiments** After comparing monthly, weekly and daily updates, the researchers chose the daily version of ChipSign. Round one added a short-term pullback and three-day smoothing to produce ChipRev3. Round two restarted from ChipSign and reduced the weights of popular stocks with unrealized gains. Round three isolated the effect of that adjustment. Round four combined attention with a rising cost basis to produce ChipAtt.
 
-**交叉研究**　ChipDual 单独立项。研究员固定市场状态的判断方法，比较个股浮盈率、盈亏方向与盈利筹码占比，最后保留浮盈率方案。
+**Joint experiment** ChipDual began as a separate study. Holding the market classification fixed, the researchers compared three stock characteristics — the size of the unrealized gain, its sign and the share of holdings in profit. They retained the size of the gain.
 
-### 因子表现
+### Factor performance
 
-| 因子 | 年化收益 | Sharpe | Fitness |
+| Factor | Annualized return | Sharpe | Fitness |
 | :--- | ---: | ---: | ---: |
 | VWAPSign | 18.36% | 3.52 | 1.90 |
 | VWAPUp | 26.72% | 3.83 | 2.90 |
@@ -52,51 +54,51 @@ AlphaLab 是一套基于 PySim 的 A 股因子研究工作流。研究员提出�
 | **ChipDual** | **9.69%** | **1.80** | **1.59** |
 | **ChipAtt** | **11.57%** | **2.33** | **1.54** |
 
-[汇总表](docs/chip-evolution/metrics.csv) · [下载交互页](https://github.com/mlhddd/alpha_lab_harness/raw/refs/heads/main/docs/chip-evolution/index.html) · [逐日组合收益](docs/chip-evolution/daily-returns.csv) · [历史复算明细](docs/chip-evolution/historical-metrics.csv)
+[Summary](docs/chip-evolution/metrics.csv) · [Download the interactive report in Chinese](https://github.com/mlhddd/alpha_lab_harness/raw/refs/heads/main/docs/chip-evolution/index.html) · [Daily portfolio returns](docs/chip-evolution/daily-returns.csv) · [Recalculated historical metrics](docs/chip-evolution/historical-metrics.csv)
 
-交互页可在下载后用浏览器打开，切换三组因子，查看累计收益和配对相关性。
+Open the downloaded HTML file in a browser to switch between three groups, explore cumulative returns and compare pairs of factors.
 
-VWAPSign、VWAPUp、VWAPDev 的三项汇总指标与历史流水复算值不同。逐日曲线和热力图均来自历史流水。
+The summary figures for VWAPSign, VWAPUp and VWAPDev differ from the metrics recalculated from historical returns. The curves and heatmaps use the historical series.
 
-历史流水中七个代表因子采用全 A 股 10:00 快照，往返 0 bp。除 ChipAtt 从 2018 年 8 月 6 日起，其余从 2016 年 1 月 4 日起，均截至 2022 年 6 月 30 日。另附早期分段模拟与对照，三组去重后共 23 条序列。日收益用小数表示，空白代表样本未覆盖，零代表当日收益为零。
+The seven portfolios use 10:00 snapshots of the full A-share universe with zero round-trip costs. Six series start on 4 January 2016 and ChipAtt starts on 6 August 2018. All end on 30 June 2022. Including earlier simulations over separate periods and their controls, the CSV contains 23 distinct series. Returns are decimals. A blank means the date falls outside coverage. A zero records a day with zero return.
 
-### 因子之间的收益有多相似？
+### How similar are the returns?
 
 <picture>
-  <source media="(max-width: 560px)" srcset="docs/chip-evolution/heatmap-mobile.png">
-  <img width="100%" src="docs/chip-evolution/heatmap.png" alt="七个因子 946 个共同交易日的日毛收益相关性。21 对中有 15 对的相关系数绝对值低于 0.30。">
+  <source media="(max-width: 560px)" srcset="docs/chip-evolution/heatmap-en-mobile.png">
+  <img width="100%" src="docs/chip-evolution/heatmap-en.png" alt="Over 946 shared trading days, 15 of 21 pairs have an absolute correlation below 0.30 in daily gross returns.">
 </picture>
 
-[查看三组配对相关性](docs/chip-evolution/correlations.csv)
+[Pairwise correlations for all three groups](docs/chip-evolution/correlations.csv)
 
-## 研究知识总结
+## Research takeaways
 
-最有把握的发现是，**市场整体浮盈时，个股筹码反转明显减弱。** 至于应该追涨还是买回调，还要看预测期限、对照和换手成本。
+The clearest finding is that **stock-level reversal weakens when the market shows an unrealized gain**. Whether to follow a trend or buy a pullback depends on the forecast horizon, the control and trading costs.
 
-### 市场浮盈时，反转减弱，但动量还不确定
+### Reversal weakens, but the evidence for momentum remains uncertain
 
-全 A 股中，个股筹码收益率与次日收益的平均 Rank IC 在市场浮亏时为 −0.0184，浮盈时为 +0.0088。两种状态相差 0.0272，95% 区间为 [0.0130, 0.0414]。浮盈期自身的 95% 区间为 [−0.0019, 0.0196]，仍包含零。仅看浮盈月份，也没有发现市场浮盈越高、个股动量越强的稳定关系。
+Across A-shares, the mean daily rank IC between a stock’s unrealized return and its next-day return was −0.0184 when the market showed a loss and +0.0088 when it showed a gain. The difference was 0.0272, with a 95% interval of [0.0130, 0.0414]. The interval for the gain period alone was [−0.0019, 0.0196], which includes zero. Among profitable months, larger market gains did not consistently predict stronger momentum.
 
-**下轮研究**　分开检验市场盈亏的方向与幅度，先固定分组，再看新样本。
+**Next test** Separate the sign of the market gain from its size and fix the groups before examining new data.
 
-### 市场状态有用，筹码本身的增量仍要单独检验
+### How much does the cost basis add?
 
-全 A 股的另一组 10:00 快照中，两种方案都按市场状态切换方向。往返 20 bp 后，ChipDual 的净年化为 3.97%，普通涨幅对照为 5.11%。筹码版落后 1.14 个百分点。这组结果不足以说明筹码比普通涨幅提供了更多选股信息。
+In a separate set of 10:00 A-share snapshots, both strategies switched direction with the market. After 20 bp of round-trip costs, ChipDual returned 3.97% annualized, trailing a simple price-return control at 5.11% by 1.14 percentage points. This comparison leaves the incremental value of the cost basis unproven.
 
-**下轮研究**　同时保留固定反转和同样切换方向的普通涨幅对照，分别衡量切换与筹码度量的贡献。
+**Next test** Keep both a fixed reversal strategy and a price-return control that switches direction. Use them to measure the contribution of each change separately.
 
-### 更新更快，扣费后未必更好
+### Faster updates can cost more than they earn
 
-在同批分段模拟中，日更版的毛年化为 12.28%，高于月更版的 11.73%。但日均换手从 6.81% 升至 21.97%，往返 20 bp 后，月更剩 8.20%，日更只剩 0.84%。早期三项联合试验在同档成本下的净年化也都为负。即使某个改动跑赢对照，组合本身仍可能亏损。
+In the earlier simulations, daily updates lifted gross annualized returns from 11.73% to 12.28% relative to monthly updates. Average daily turnover rose from 6.81% to 21.97%. At 20 bp round trip, net annualized returns fell from 8.20% to 0.84%. All three early joint experiments also lost money after costs. A portfolio can outperform its control and still lose money.
 
-**下轮研究**　同池同窗同时看净收益和相对对照的净增量，并按模拟成交额复核成本。
+**Next test** Compare net returns and net improvements over controls on the same dates and universe. Check costs against simulated traded value.
 
-### 同一主题能产生不同的收益走势，也有相近的版本
+### Related ideas can produce very different portfolios
 
-在 946 个共同交易日中，VWAPSign 与 ChipDual 的日收益相关系数为 −0.003，而 VWAPSign 与 VWAPDev 为 0.892。收益低相关提示两个组合的表现有差异，不能单独证明背后的经济机制独立。
+Over 946 shared trading days, daily returns for VWAPSign and ChipDual had a correlation of −0.003. For VWAPSign and VWAPDev it was 0.892. Low return correlation alone cannot establish that two economic mechanisms are independent.
 
-**下轮研究**　优先拆解高相关版本的共同持仓和风格暴露，再检验新增信息。
+**Next test** Examine common holdings and style exposures in highly correlated pairs before testing for new information.
 
-以上结论来自有重叠的开发样本。快照未核验涨跌停、部分成交和未成交结转。快照与分段模拟分别解读，尚未使用独立样本验收。
+These findings use overlapping development samples and have yet to undergo independent validation. The snapshots do not verify price-limit restrictions, partial fills or carryover of unfilled orders. Interpret snapshots and the earlier simulations separately.
 
-[完整研究笔记](docs/chip-evolution/research-note.md) · [AI 可检索记录](docs/chip-evolution/research-note.json) · [延伸示例 · 浮盈筹码持有期](docs/chip-age/README.md)
+[Research notes in Chinese](docs/chip-evolution/research-note.md) · [Machine-readable notes](docs/chip-evolution/research-note.json) · [Related example · Holding periods](docs/chip-age/README.en.md)

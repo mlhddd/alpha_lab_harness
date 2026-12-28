@@ -1,4 +1,4 @@
-[Home](../../README.en.md)　/　[中文](README.md)　/　[Case brief PDF](brief-en.pdf)　/　[Aggregate CSV](summary.csv)
+[Home](../../README.md)　/　[中文](README.md)　/　[Case brief PDF](brief-en.pdf)　/　[Aggregate CSV](summary.csv)
 
 # When should a reversal portfolio switch to momentum?
 
@@ -155,6 +155,6 @@ Researchers can favor a good score too. Recording counterexamples up front, reta
 
 ---
 
-[View 23 aggregate rows](summary.csv) · [System overview](../../README.en.md) · [Plan a study](../research-card.md#english)
+[View 23 aggregate rows](summary.csv) · [System overview](../../README.md) · [Plan a study](../research-card.md#english)
 
 The development comparison, monthly checks and package verification records supply these figures. The CSV columns `reversal` and `switch` reference the two ranking rules. Percentage values use percentage points. Sharpe is a ratio. Exact settings, daily records, internal code and delivery archives remain private.

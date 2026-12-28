@@ -1,8 +1,10 @@
 # AlphaLab
 
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
+
 AlphaLab is a PySim workflow for equity factor research in China’s A-share market. Researchers define hypotheses, choose controls and decide which variants to retain. AI agents implement factors, check inputs and code, analyze backtests and review data mining risk. Once a researcher freezes a version, a submission agent verifies and uploads it.
 
-[中文](README.md) · [Experiment template](docs/research-card.md#english) · [Unrealized gains and reversal](#chip-evolution) · [Project brief PDF](docs/brief-en.pdf)
+[Python scripts](scripts/) · [Daily returns for 7 factors](data/daily-returns.csv) · [Unrealized gains and reversal](#chip-evolution) · [Experiment template](docs/research-card.md#english) · [Project brief PDF](docs/brief-en.pdf)
 
 ## Research workflow
 

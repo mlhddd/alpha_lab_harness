@@ -1,6 +1,6 @@
 # A 股因子研究手记
 
-[首页](../README.md) · [English](workflow-en.md) · [打印版](factor-research-workflow-zh.pdf) · [研究记录模板](research-card.md)
+[首页](../README.zh-CN.md) · [English](workflow-en.md) · [打印版](factor-research-workflow-zh.pdf) · [研究记录模板](research-card.md)
 
 这份方法附录用假设数据讲解排序与费用。实际开发期结果见[筹码结构研究](case/README.md)。
 

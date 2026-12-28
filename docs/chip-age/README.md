@@ -1,6 +1,6 @@
 # 筹码结构研究 · 浮盈筹码持有期
 
-[AlphaLab](../../README.md) · [English](README.en.md) · [实验记录模板](../research-card.md) · [数据](comparisons.csv) · [复算程序](compare.mjs)
+[AlphaLab](../../README.zh-CN.md) · [English](README.en.md) · [实验记录模板](../research-card.md) · [数据](comparisons.csv) · [复算程序](compare.mjs)
 
 ## 信号定义
 
